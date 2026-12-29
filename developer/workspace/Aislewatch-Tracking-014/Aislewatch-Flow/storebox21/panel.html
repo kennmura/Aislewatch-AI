@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; form-action 'none'; base-uri 'none'">
+<title>StoreBox · Recording detail</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f3f5f3;color:#192e2a;margin:0;font:16px/1.46 'Segoe UI',sans-serif}
+main{width:min(780px,100%);margin:0 auto;padding:26px 24px}
+header,.choice{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{font-size:14px;color:#35534d;border-bottom:1px solid #c8d3ce;padding-bottom:14px}
+header b{letter-spacing:.035em}
+h1{font-size:clamp(26px,4vw,34px);line-height:1.14;letter-spacing:-.03em;margin:24px 0 12px}
+h2{font-size:17px;line-height:1.28;margin:0 0 6px}
+p{margin:0}
+.choice{margin:20px 0 14px;flex-wrap:wrap}
+label{font-weight:600}
+select{border:1px solid #8a9c93;border-radius:6px;color:inherit;font:inherit;background:white;padding:8px 12px;max-width:100%;min-width:240px}
+select:focus-visible,summary:focus-visible{outline:3px solid #087365;outline-offset:4px}
+.card{background:white;border:1px solid #d4ddd8;border-radius:12px}
+section{padding:16px 20px}
+section+section{border-top:1px solid #dce1dd}
+#qualityAdvice,#explain,details,#rights{color:#425c55;font-size:15px}
+#difference{margin-top:6px;font-size:15px;font-weight:600}
+#reading{font-size:21px;line-height:1.15;font-weight:650;margin:8px 0}
+#original{border-left:4px solid #ad6714;padding-left:16px}
+details{margin-top:10px}
+summary{font-weight:600;color:#145b51;cursor:pointer}
+details p{margin-top:8px}
+#review{margin-top:18px;border-radius:10px;background:#e2ede9}
+#review p+p{margin-top:6px}
+#rights{margin:14px 0}
+@media(max-width:495px){main{padding:16px}header{font-size:13px}h1{margin-top:17px}.choice{gap:6px}select{width:100%;min-width:0}section{padding:14px}#original{padding-left:10px}}
+</style></head>
+<body><main>
+<header><b>Aislewatch &nbsp;/&nbsp; StoreBox</b><span>Offline training</span></header>
+<h1>Can you follow the same item?</h1>
+<p>Check the view in the preview. Check the frame rate in an approved original recording.</p>
+<div class="choice"><label for="profile">Generated example</label><select id="profile"></select></div>
+<div class="card" aria-live="polite" aria-atomic="true">
+<section>
+<h2>Recorder limit and activity preview</h2>
+<p id="qualityAdvice"></p>
+<p id="difference">A limit is a maximum. The 5 fps preview is too slow for the experiment’s 15 Hz motion and 10 Hz item checks.</p>
+</section>
+<section id="original">
+<h2>Original recording</h2>
+<p id="reading"></p><p id="explain"></p>
+<details id="method"><summary>How the experiment samples frames</summary>
+<p>The offline experiment needs distinct source frames at 15 Hz for motion and 10 Hz for tracking. Its motion window starts after half a second. Copying frames adds no evidence.</p>
+<p id="rates"></p><p id="counts"></p>
+</details>
+</section>
+</div>
+<section id="review">
+<h2>Verify placement at full native detail</h2>
+<p>Follow the same item from pickup through release. Confirm it stays on <b>any shelf</b>, even a different one, or inside the basket or cart.</p>
+<p>If the view is blocked, the item changes hands or it disappears behind the rim, leave the outcome unresolved until you can confirm where it rests.</p>
+</section>
+<p id="rights">Generated examples only. No camera is certified. Check permissions, licensing and recorder capacity before any real test.</p>
+</main></body></html>

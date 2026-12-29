@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; media-src blob:; connect-src 'none'; img-src data:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Aislewatch · Annotation studio</title>
+<link rel="stylesheet" href="studio.css">
+<script src="model.js" defer></script>
+<script src="studio.js" defer></script>
+</head>
+<body>
+<svg xmlns="http://www.w3.org/2000/svg" aria-hidden="true" class="defs"><defs>
+<symbol id="folder" viewBox="0 0 24 24"><path d="M3 19V5a1 1 0 0 1 1-1h5l3 3h8a1 1 0 0 1 1 1v3M3 19l3-8h16l-3 8H3Z"/></symbol>
+<symbol id="saveicon" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 1 1 8 0v3m-4 4v3"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="m9 5 8 7-8 7"/></symbol>
+<symbol id="cycle" viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 2 8M4 4v6h6"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></symbol>
+<symbol id="box" viewBox="0 0 24 24"><path d="M3 8V3h5m8 0h5v5m0 8v5h-5M8 21H3v-5"/><rect x="8" y="8" width="8" height="8"/></symbol>
+</defs></svg>
+<header>
+  <div class="brand"><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#102e31"/><path d="M8 14V9h5m10 0h5v5m0 8v5h-5M13 27H8v-5" fill="none" stroke="#a0f2cb" stroke-width="2.4"/><path d="m12 22 6-11 6 11h-3l-3-6-3 6z" fill="white"/></svg>Aislewatch</div>
+  <span class="subbrand">Annotation studio</span>
+  <div class="offline"><svg><use href="#lock"/></svg>Local only</div>
+  <button id="load" disabled><svg><use href="#folder"/></svg>Load JSON</button>
+  <button id="save" class="primary" disabled><svg><use href="#saveicon"/></svg>Export JSON</button>
+  <input id="videoInput" type="file" accept="video/*" hidden>
+  <input id="jsonInput" type="file" accept=".json,application/json" hidden>
+</header>
+<main>
+<div class="titleline"><h1 id="title">Label a video</h1><span id="fileInfo">Choose a local recording to start</span>
+<button id="replace" hidden>Change video</button><span id="dirty">No file</span></div>
+<p id="status" role="status" aria-live="polite" hidden></p>
+<div class="layout">
+  <div class="left">
+    <section class="player" aria-label="Video and product boxes">
+      <div id="screen">
+        <div id="drop">
+          <svg class="parcel" viewBox="0 0 160 126" aria-hidden="true" fill="none">
+            <path d="M24 92 76 120 137 88 82 60Z" fill="#091c1f"/>
+            <path d="m80 15 43 23-43 23-43-23Z" fill="#b4f4d4"/>
+            <path d="M37 38 80 61V109L37 85Z" fill="#5bc69e"/>
+            <path d="M123 38 80 61V109L123 85Z" fill="#268b78"/>
+            <path d="M61 25 104 48V64L96 68V52L53 29Z" fill="#effff6" fill-opacity=".8"/>
+            <path d="M45 65 66 76V90L45 79Z" fill="#e3f9ed"/><path d="m48 71 14 7m-14-3 8 4" stroke="#31645c" stroke-width="2"/>
+            <path d="M20 33V11H43m74 0h23v22m0 55v22h-23m-74 0H20V88" stroke="#d7fbea" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+          <h2>Drop a video here</h2><p>Draw a box around each product, then follow it frame by frame.</p>
+          <button id="open"><svg><use href="#folder"/></svg>Choose video</button>
+          <small>MP4 or WebM · Up to 256 MiB · No uploads</small>
+        </div>
+        <div id="media" hidden>
+          <video id="video" muted playsinline preload="auto" disablepictureinpicture></video>
+          <canvas id="overlay" tabindex="0" aria-label="Draw a product box. Use the coordinate fields for keyboard editing."></canvas>
+        </div>
+      </div>
+      <fieldset class="tools" id="transport" disabled>
+        <div id="rail"><input type="range" id="scrub" min="0" value="0" aria-label="Seek to frame"><div id="ticks"></div></div>
+        <div class="toolbar">
+          <button id="back" aria-label="Previous frame" title="Previous frame (←)"><svg class="flip"><use href="#arrow"/></svg></button>
+          <button id="play" aria-label="Play" title="Play or pause (Space)"><svg viewBox="0 0 24 24"><path id="playIcon" fill="currentColor" stroke="none" d="M6 3v18l15-9z"/></svg></button>
+          <button id="next" aria-label="Next frame" title="Next frame (→)"><svg><use href="#arrow"/></svg></button>
+          <span id="time">00:00.000</span>
+          <label>Frame <input id="frame" type="number" min="0" value="0" aria-label="Go to zero-based frame"></label><span id="last">/ —</span>
+          <select id="speed" aria-label="Playback speed"><option value=".25">¼×</option><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select>
+        </div>
+      </fieldset>
+    </section>
+    <section class="card timing">
+      <div class="row"><h2>Frame timing</h2><span class="chip" id="clockState">Unchecked</span></div>
+      <fieldset id="timingControls" disabled>
+        <div class="row rate">
+          <label for="num">FPS</label><input id="num" type="number" value="30" step="1" min="1" aria-label="Frame rate numerator">
+          <span>/</span><input id="den" type="number" value="1" step="1" min="1" aria-label="Frame rate denominator">
+          <button id="apply">Set FPS</button><button id="checkTime">Check timing</button>
+        </div>
+        <p id="timingInfo">Set the source rate before labeling. Variable frame rate can shift boxes and must stay in draft.</p>
+        <label class="agree"><input id="confirmTime" type="checkbox" disabled>I checked the source rate, frame count and alignment.</label>
+      </fieldset>
+    </section>
+    <details><summary>Shortcuts and safe labeling</summary>
+      <p><kbd>Space</kbd> play or pause · <kbd>←</kbd> <kbd>→</kbd> one frame · <kbd>[</kbd> <kbd>]</kbd> labeled frame · <kbd>C</kbd> copy box forward · <kbd>H</kbd> mark hidden · <kbd>Ctrl Z</kbd> undo.</p>
+      <p>Hold Shift to start drawing over a different track. Also use the coordinate fields for precise pixel adjustments. Select Set box to apply them.</p>
+      <p>Draw only the visible product area. Drag a box to move it or a handle to resize. Give overlapping items separate track IDs. For a mistaken assignment, move that frame’s annotation to another track. Never fill a hidden position by guessing.</p>
+      <p>Numbers start at zero. For 29.97 fps use 30000 / 1001. Seek labels use a constant-rate grid until the timing check succeeds. Run the check in a foreground tab after all edits. Browser checks are preliminary. Independent verification of source timestamps is still required.</p>
+    </details>
+  </div>
+  <aside>
+    <section class="card trackcard">
+      <div class="row"><h2>Product tracks</h2><span class="count" id="total">0</span><button id="add" class="light" disabled><svg><use href="#plus"/></svg>Add track</button></div>
+      <p id="empty">Keep one ID per item, including nearby products.</p>
+      <fieldset id="editing" disabled>
+        <div class="row"><select id="track" aria-label="Active product track"><option>No track</option></select><button id="rename">Rename</button><button id="remove" class="danger">Delete</button></div>
+        <div class="row line"><button id="prevMark" class="plain" title="Previous labeled frame" aria-label="Previous labeled frame"><svg class="flip"><use href="#arrow"/></svg></button><span id="summary">0 frames labeled</span><button id="nextMark" class="plain" title="Next labeled frame" aria-label="Next labeled frame"><svg><use href="#arrow"/></svg></button><button id="jump" class="plain">Find gap</button></div>
+        <div class="row"><h3 id="frameTitle"><svg><use href="#box"/></svg>Frame 0</h3><button id="undo" class="plain" title="Undo edit"><svg><use href="#cycle"/></svg>Undo</button></div>
+        <div class="row position">
+          <label>X1<input id="x1" type="number" min="0"></label><label>Y1<input id="y1" type="number" min="0"></label>
+          <label>X2<input id="x2" type="number" min="1"></label><label>Y2<input id="y2" type="number" min="1"></label>
+        </div>
+        <div class="row"><button id="setBox">Set box</button><button id="copy" class="light">Copy to next →</button><button id="erase" class="plain danger">Clear</button></div>
+        <label>Visibility<select id="visibility"><option value="clear">Clear</option><option value="partial">Partly visible</option><option value="hidden">Hidden · no box</option><option value="uncertain">Uncertain · no box</option></select></label>
+        <label>Event on this frame<select id="event"><option value="none">No event</option><option value="pickup">Pickup</option><option value="same_shelf">Return to same shelf</option><option value="different_shelf">Return to different shelf</option><option value="basket">Into basket</option><option value="cart">Into cart</option><option value="other">Other visible destination</option><option value="unresolved">Unresolved</option></select></label>
+        <div class="row" id="moveRow"><select id="moveTo" aria-label="Correct this box's track ID"></select><button id="move">Move mark</button></div>
+        <p id="reviewHint">Add a mark to start reviewing.</p>
+        <label class="agree"><input id="review" type="checkbox">I checked this item on every frame in its range, including visibility, ID and any events.</label>
+      </fieldset>
+    </section>
+    <section class="card approval">
+      <div class="row"><h2>Training permission</h2><span id="consentState" class="chip">Off</span></div>
+      <p id="eligibility">Drafts save without training permission.</p>
+      <label class="agree"><input id="consent" type="checkbox" disabled>I reviewed all frames and visible products, including partial views and distractors. I have permission and authorize this file for local training.</label>
+      <p>Edits reset permission and timing. Export saves annotations only. This page never trains a model.</p>
+    </section>
+  </aside>
+</div>
+</main>
+<dialog id="idDialog">
+<form id="idForm"><h2 id="idTitle">Rename track</h2><label>Track ID<input id="idInput" required maxlength="32" pattern="[a-zA-Z0-9_\-]{1,32}"></label>
+<p>Use a product code with letters, numbers, underscores or hyphens. Avoid personal information.</p>
+<p id="idError" role="alert"></p><div class="row"><button type="button" id="idCancel">Cancel</button><button type="submit" class="primary">Save ID</button></div></form>
+</dialog>
+</body></html>

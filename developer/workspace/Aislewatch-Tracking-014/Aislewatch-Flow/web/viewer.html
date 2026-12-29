@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Private video · Aislewatch</title>
+  <link rel="icon" href="/viewer/assets/mark.svg">
+  <link rel="stylesheet" href="/viewer/assets/viewer.css">
+  <script src="/viewer/assets/viewer.js" defer></script>
+</head>
+<body>
+  <header><img src="/viewer/assets/mark.svg" alt="" width="32" height="32"><strong>Aislewatch</strong>
+    <button id="logout" hidden>Sign out</button></header>
+  <main>
+    <p id="loading" role="status">Opening private video…</p>
+    <form id="login" method="post" hidden>
+      <p class="label">Owner access</p>
+      <h1>Review video</h1>
+      <p>Sign in with your store owner account. This device can view the linked clip for up to 15 minutes.</p>
+      <label>Username<input type="text" name="username" required maxlength="64" autocapitalize="none" autocomplete="username" spellcheck="false"></label>
+      <label>Password<input type="password" name="password" required maxlength="128" autocomplete="current-password"></label>
+      <button type="submit">Open video</button>
+    </form>
+    <section id="event" hidden>
+      <p class="label" id="type"></p>
+      <h1 id="camera"></h1>
+      <p id="time"></p>
+      <video controls playsinline preload="metadata" aria-label="Event video"></video>
+      <div id="angles"></div>
+      <p id="reason"></p>
+      <footer>Review the full context with staff. A change on camera alone cannot establish theft.</footer>
+    </section>
+    <p id="error" role="alert" hidden></p>
+    <button id="retry" hidden>Try again</button>
+    <noscript>Enable JavaScript to open this private video.</noscript>
+  </main>
+</body>
+</html>

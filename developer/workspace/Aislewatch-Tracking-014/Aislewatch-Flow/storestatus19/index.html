@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Recording cleanup · Aislewatch</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/panel.css">
+<script defer src="/panel.js"></script>
+</head>
+<body>
+<header><div class="wrap"><strong><i aria-hidden="true"></i>Aislewatch</strong>
+<span id="role"></span><button type="button" id="logout" hidden>Sign out</button></div></header>
+<main class="wrap">
+<form id="auth" hidden>
+<p class="tag">Offline rehearsal</p><h1>Sign in to the test store</h1>
+<label>Username<input name="username" autocomplete="off" required></label>
+<label>Password<input type="password" name="password" autocomplete="off" required></label>
+<button class="primary">Sign in</button>
+</form>
+<section id="workspace" hidden>
+<div class="row"><div><p class="tag">Local storage</p><h1 id="title">Recordings</h1></div><button id="refresh">Refresh</button></div>
+<div id="summary" hidden>
+<article id="queue"><div><h2 id="headline"></h2><p id="description"></p></div><button id="retry" class="primary" hidden>Retry cleanup</button></article>
+<p id="inspection" hidden></p>
+</div>
+<section class="card"><h2>Available for review</h2><div id="events"></div></section>
+<section id="history" class="card" hidden><h2>Recent deletion requests</h2>
+<p>Each check covers the local clip and its preview. Downloads, existing readers and backup copies are separate.</p>
+<div id="receipts"></div></section>
+</section>
+<p id="notice" role="status" aria-live="polite"></p>
+<footer>Private test · Generated files only · Cameras and delivery disabled</footer>
+</main>
+<dialog id="confirm" aria-labelledby="confirmTitle"><h2 id="confirmTitle">Delete recording?</h2>
+<p id="which"></p>
+<p>This removes the review entry and requests deletion of the local clip and preview. An open reader may delay removal.</p>
+<div class="actions"><button id="cancel" autofocus>Cancel</button><button class="destructive" id="remove">Confirm deletion</button></div>
+</dialog>
+</body></html>

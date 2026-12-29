@@ -1,0 +1,9 @@
+# Core runtime. The web UI needs no Node or CDN.
+fastapi>=0.121,<1
+uvicorn>=0.34,<1
+pydantic>=2.10,<3
+cryptography>=46,<51
+httpx>=0.28,<1
+numpy>=2.1,<3
+pillow>=11.3,<14
+python-multipart>=0.0.27,<1

@@ -10,8 +10,8 @@
 !*.svg
 !*.md
 !requirements.txt
-!web/package.json
-!web/LUCIDE-LICENSE.txt
+!**/web/package.json
+!**/web/LUCIDE-LICENSE.txt
 !/.gitignore
 !/.gitattributes
 

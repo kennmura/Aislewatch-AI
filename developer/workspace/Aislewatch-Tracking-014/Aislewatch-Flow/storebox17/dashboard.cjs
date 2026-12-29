@@ -1,0 +1,92 @@
+// Runs only against the temporary fixture server started by dashboard_test.py.
+const {chromium} = require("playwright");
+const assert=require("node:assert/strict");
+const crypto=require("node:crypto");
+async function main(){
+  const [url,sample,screen]=process.argv.slice(2);
+  assert(/^http:\/\/127\.0\.0\.1:\d+$/.test(url));
+  const browser=await chromium.launch({headless:true,executablePath:process.env.TEST_CHROMIUM});
+  const page=await browser.newPage({viewport:{width:1280,height:920}});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(9000);
+  try{
+    const click=async name=>page.getByRole("button",{name,exact:true}).first().click();
+    await page.goto(url);
+    for(const [name,value] of Object.entries({name:'Test owner',store:'Bench Market',username:'bench-owner',password:crypto.randomBytes(18).toString('hex')})){
+      await page.locator('#auth [name="'+name+'"]').fill(value);
+    }
+    await click('Create store');
+    await click('Add camera');
+    const inp=id=>page.locator('#setupCamera #'+id);
+    await inp('camName').fill('Recorder channel 3');
+    await inp('kind').selectOption('hikvision');
+    await inp('channel').fill('3');
+    await inp('host').fill('192.168.12.9');
+    await inp('username').fill('bench');
+    await inp('password').fill('fixture-only');
+    const save=page.getByRole('button',{name:'Save paused camera'});
+    assert(await save.isDisabled());
+    await click('Test video');
+    await inp('trial').waitFor({state:'visible'});
+    await inp('correct').check();
+    assert(await save.isEnabled());
+    await inp('channel').fill('4');
+    assert(await save.isDisabled());
+    assert(await inp('trial').isHidden());
+    await inp('channel').fill('3');
+    await click('Test video');
+    await inp('trial').waitFor({state:'visible'});
+    const box=await inp('trial').boundingBox();
+    await page.mouse.move(box.x+.74*box.width,box.y+.6*box.height);
+    await page.mouse.down();
+    await page.mouse.move(box.x+.12*box.width,box.y+.32*box.height,{steps:7});
+    await page.mouse.up();
+    assert(await inp('zoneBox').isVisible());
+    await inp('correct').check();
+    if(screen)await page.screenshot({path:screen});
+    const saved=page.waitForResponse(r=>r.url().endsWith('/setup/video/save'));
+    await save.click();
+    const data=await (await saved).json();
+    assert.equal(data.enabled,false);
+    assert(Math.abs(data.zone[2]-.62)<.02);
+    const card=page.locator('article.camera').filter({hasText:'Recorder channel 3'});
+    await card.waitFor();
+    assert.match(await card.textContent(),/paused/i);
+    await page.reload();
+    await page.locator('button[data-page=cameras]').first().click();
+    await card.waitFor();
+    assert(!(await page.locator('body').textContent()).includes('fixture-only'));
+    await click('Add camera');
+    await inp('kind').selectOption('onvif');
+    await inp('host').fill('192.168.12.9');
+    await click('Find profiles');
+    await page.locator('#profile option').first().waitFor({state:'attached'});
+    assert.equal(await inp('profile').inputValue(),'p2');
+    await page.setViewportSize({width:390,height:844});
+    assert(await page.locator('#modal').evaluate(e=>e.scrollWidth<=e.clientWidth+1));
+    await click('Cancel');
+    await page.setViewportSize({width:1280,height:920});
+    await click('Import video');
+    await page.locator('input[type=file]').setInputFiles(sample);
+    await click('Analyze video');
+    const recording=page.locator('article.camera').filter({hasText:'shelf-test'});
+    await recording.getByRole('button',{name:'1 event',exact:true}).waitFor({timeout:30000});
+    await recording.getByRole('button',{name:'1 event',exact:true}).click();
+    const video=page.locator('#detail video');
+    await video.evaluate(el=>el.play());
+    await page.waitForFunction(()=>document.querySelector('#detail video')?.currentTime>.12);
+    await click('Jump to peak motion');
+    await page.locator('#notes').fill('Generated input only');
+    await click('Dismiss');
+    await click('Reviewed');
+    await page.waitForFunction(()=>document.querySelector('#notes')?.value==='Generated input only');
+    assert.deepEqual(errors,[]);
+    console.log('PASS browser. Temporary owner, camera test, preview, invalidation, save paused, reload, ONVIF fixture, mobile dialog, upload, playback, seeking, human review.');
+  } catch(err){
+    console.error(errors);
+    console.error((await page.locator('body').innerText()).slice(-650));
+    throw err;
+  } finally{await browser.close()}
+}
+main().catch(e=>{console.error(e);process.exitCode=1});
